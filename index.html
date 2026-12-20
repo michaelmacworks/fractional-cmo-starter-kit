@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fractional CMO Starter Kit · Michael McAteer</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f6ef;color:#153732;margin:0;font:16px/1.5 system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:30px 5%}header,footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center;padding:16px 0;border-block:1px solid #a9bdb6;font:600 12px/1.5 monospace;text-transform:uppercase;letter-spacing:.08em}a{color:inherit}header a{text-decoration:none}header b{display:inline-block;padding:5px 8px;background:#163e34;color:#dcfa91;margin-right:10px}h1{font:normal clamp(42px,6vw,76px)/1.05 Georgia;letter-spacing:-.05em;margin:38px 0 12px}p{max-width:68ch;margin:6px 0 24px}section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4%;margin:28px 0 38px}h2{font-size:20px;margin:0;letter-spacing:-.025em}label{display:block;font-weight:650;margin:20px 0 6px}small{display:block;font-size:14px;font-weight:400;color:#47635c;margin:3px 0 8px}input,select,textarea{font:inherit;color:inherit;padding:12px;width:100%;background:#fff;border:1px solid #a6b9b2;border-radius:7px}textarea{resize:vertical;min-height:86px}button{cursor:pointer;font:600 14px system-ui;padding:11px 16px;background:none;color:inherit;border:1px solid #9db7ac;border-radius:30px}button:hover{background:#dfefcd;color:#163e34}button:disabled{opacity:.45;cursor:default}.bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between}aside{background:#113e36;color:#f8fff4;align-self:start;padding:24px;border-radius:16px;position:sticky;top:16px}aside button{background:#ddf798;color:#123831;border:none}aside small{color:#d1e4db}pre{font:15px/1.6 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:53vh;border-block:1px solid #528277;padding:18px 0}#hint{color:#def991;font:13px monospace;margin:15px 0 0}details{margin:22px 0}summary{cursor:pointer;font-weight:650}details p{margin-top:10px}#mobile{display:none}:focus-visible{outline:3px solid #cd711d;outline-offset:3px}@media(max-width:780px){section{display:block}aside{position:static;margin-top:28px;padding:18px}pre{max-height:none}main{padding-top:12px}#mobile{display:block}footer,header{font-size:11px}}@media print{form,button,footer,details,#mobile{display:none}section{display:block}aside{background:white;color:black;position:static}pre{max-height:none;overflow:visible}}
+</style></head>
+<body><main><header><a href="https://github.com/michaelmacworks"><b>MM</b>Michael McAteer</a><span>Marketing tools / 06</span></header>
+<h1>Fractional CMO Starter Kit</h1><p>Build a 30-day marketing discovery plan and a 90-day roadmap around one business decision.</p>
+<section><form autocomplete="off"><div class="bar"><h2>Your inputs</h2><button id="example" type="button">Try an example</button></div>
+<div id="fields"></div><small>Everything stays in this tab. Save your work before closing. Leave out personal or confidential information.</small>
+<div class="bar"><button type="reset">Clear inputs</button><a id="mobile" href="#result">See results ↓</a></div></form>
+<aside id="result"><div class="bar"><h2>Leadership plan</h2><button id="save" disabled>Save Markdown ↓</button></div>
+<div role="status" id="hint"></div><pre tabindex="0" id="out"></pre><small>Dates are planning windows. Treat the proposed experiment as a hypothesis until discovery confirms it.</small></aside></section>
+<details><summary>How to use this result</summary><p>Review the plan with finance, sales and delivery. Use the six companion templates to capture disagreement and record a go, revise or stop decision before increasing spend.</p></details>
+<footer><a href="https://michaeljmcateer.com">Michael McAteer</a><a href="https://github.com/michaelmacworks/fractional-cmo-starter-kit">Source &amp; instructions ↗</a></footer></main>
+<script>
+"use strict";
+const fields=[["Commercial decision", "What must leadership decide?"], ["Accountable owner", "Use a role or team."], ["Metric and baseline", "State the denominator and period."], ["Constraint", "Time, capacity or budget limit."], ["Proposed test", "One reversible change."], ["Decision rule", "What would make you proceed or stop?"]],example=["Should we expand workplace repair days?", "Operations lead", "6 bookings per 120 visits last month", "One technician, one pilot day", "Offer a single employer booking window", "Expand if 5 slots fill with no overtime. Otherwise revise."];
+
+function check(condition,message){if(!condition)throw Error(message)}
+const money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
+const lines=s=>s.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
+const pairs=(titles,values)=>titles.map((t,i)=>'## '+t+'\n'+values[i]).join('\n\n');
+
+function run([goal,owner,metric,cap,test,rule]){return '# 90-day leadership plan\n\n'+pairs(['Decision and owner','Days 1–7 · Align','Days 8–14 · Inventory','Days 15–21 · Interview','Days 22–30 · Decide','Days 31–60 · Pilot','Days 61–90 · Review'],[goal+'\n'+owner,'Confirm the baseline with finance. '+metric,'List active work, costs and owners. Respect this limit: '+cap,'Interview a customer, a lost prospect and frontline staff about their last decision. Compare alternatives.','Review conflicting evidence with '+owner+'. Agree on the pilot and a stop rule.',test+' Track '+metric+' using the same definition.',rule+' Record exceptions, costs and next owner.'])}
+
+const $=id=>document.getElementById(id);
+const inputs=fields.map(([name,help,type],i)=>{
+ const label=document.createElement('label'),hint=document.createElement('small');
+ label.textContent=name;hint.textContent=help;label.append(hint);
+ const input=document.createElement(Array.isArray(type)?'select':type==='number'||type==='line'?'input':'textarea');
+ if(Array.isArray(type))for(const option of ['',...type])input.add(new Option(option||'Choose…',option));
+ if(type==='number'){input.type='number';input.min=0;input.step='any'}
+ if(type==='lines')input.rows=7;
+ label.htmlFor=input.id='f'+i;$('fields').append(label,input);return input;
+});
+function update(){
+ const values=inputs.map(i=>i.value.trim());
+ let report='',status='';
+ try{
+  if(inputs.some(i=>!i.validity.valid))throw Error('Use nonnegative numbers.');
+  if(values.every(v=>!v))throw Error('Fill in the fields or try the fictional example.');
+  if(values.some(v=>!v))throw Error(values.filter(Boolean).length+' of '+values.length+' fields complete. Enter all fields to finish.');
+  report=run(values);status='Ready to save';
+ }catch(e){status=e.message}
+ $('out').textContent=report||'Your result will appear here.';$('hint').textContent=status;$('save').disabled=!report;
+}
+$('example').onclick=()=>{if(inputs.some(i=>i.value)&&!confirm('Replace your inputs with the example?'))return;inputs.forEach((i,n)=>i.value=example[n]);update()};
+const form=document.querySelector('form');form.oninput=update;form.onsubmit=e=>e.preventDefault();form.onreset=()=>setTimeout(update,0);
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('out').textContent+'\n'],{type:'text/markdown;charset=utf-8'}));a.download='fractional-cmo-starter-kit.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+update();
+</script></body></html>
